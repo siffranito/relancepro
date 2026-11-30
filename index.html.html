@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelancePro — Ne perdez plus vos devis</title>
+<style>
+:root{--navy:#15213b;--blue:#315efb;--blue-light:#edf1ff;--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#69758c;--line:#e6eaf1;--green:#167a55;--orange:#a85c13;--red:#bd4545}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1180px)/2))}
+.logo{font-size:21px;font-weight:850;letter-spacing:-.7px}.logo span{color:#9bb2ff}.headright{font-size:12px;color:#c5cde0}
+main{max-width:1180px;margin:28px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.top h1{font-size:27px;letter-spacing:-.8px;margin:0}.top p{margin:4px 0 0;color:var(--muted)}
+button{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.soft{background:var(--blue-light);color:var(--blue)}.neutral{background:#f0f2f6;color:#4d5870}.danger{background:#fff0f0;color:var(--red)}button:hover{filter:brightness(.97)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:0 0 18px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}.stat{padding:15px 17px}.stat label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:3px;letter-spacing:-.5px}.stat small{color:var(--muted);font-size:11px}
+.mainGrid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;align-items:start}.panel{padding:18px}.panel h2{font-size:16px;margin:0 0 14px}
+label.field{display:block;font-size:12px;font-weight:700;color:#566179;margin:11px 0 5px}input,select,textarea{width:100%;border:1px solid #dce2ec;border-radius:8px;padding:10px;font:inherit;color:var(--ink);background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315efb17}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{width:100%;margin-top:15px}
+.tools{display:flex;gap:8px;margin-bottom:12px}.tools input{flex:1;min-width:100px}.tools select{width:155px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tab{background:#f0f2f6;color:#59647a;font-size:12px;padding:7px 10px}.tab.active{background:var(--blue-light);color:var(--blue)}
+.quote{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px;margin:9px 0}.qtop{display:flex;justify-content:space-between;gap:10px}.qname{font-weight:800}.qsub{color:var(--muted);font-size:12px;margin-top:3px}.qamount{font-weight:850;white-space:nowrap}.qbottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#f0f2f6;color:#5a6579;font-weight:750}.pill.late{background:#fff0e4;color:var(--orange)}.pill.today{background:#fff7dc;color:#8a6413}.pill.ok{background:#e8f7ef;color:var(--green)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:11px;padding:7px 9px}.empty{text-align:center;padding:35px 10px;color:var(--muted)}.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.hint{background:#f7f8fb;border-radius:9px;padding:10px;font-size:11px;color:var(--muted);margin-top:13px}
+dialog{border:0;border-radius:15px;padding:21px;width:min(560px,calc(100% - 25px));box-shadow:0 20px 70px #0004}dialog::backdrop{background:#0b1530a6}dialog h2{margin:0 0 7px}textarea{min-height:145px;margin-top:10px}.dlgactions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+footer{max-width:1180px;margin:16px auto 30px;padding:0 20px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.mainGrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}header{padding:0 18px}.headright{display:none}}
+@media(max-width:470px){.tools{flex-direction:column}.tools select{width:100%}.qbottom{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="logo">Relance<span>Pro</span></div><div class="headright">Le suivi des devis, simplement.</div></header>
+<main>
+<div class="top"><div><h1>Votre suivi des devis</h1><p>Les bonnes relances, au bon moment.</p></div><button class="soft" id="export">↓ Exporter mes données</button></div>
+<section class="stats">
+<div class="stat"><label>Devis en cours</label><strong id="sOpen">0</strong><small>En attente d'une réponse</small></div>
+<div class="stat"><label>À relancer aujourd'hui</label><strong id="sToday">0</strong><small>Relances prévues ce jour</small></div>
+<div class="stat"><label>En retard</label><strong id="sLate">0</strong><small>Relances à traiter</small></div>
+<div class="stat"><label>Montant en attente</label><strong id="sAmount">0 €</strong><small>Total des devis en cours</small></div>
+</section>
+<div class="mainGrid">
+<section class="panel">
+<h2 id="formTitle">＋ Ajouter un devis</h2>
+<form id="form">
+<input type="hidden" id="editId">
+<label class="field" for="client">Nom du client *</label><input id="client" required maxlength="90" placeholder="Ex. Mme Martin">
+<label class="field" for="subject">Objet du devis *</label><input id="subject" required maxlength="120" placeholder="Ex. Remplacement tableau électrique">
+<div class="two"><div><label class="field" for="amount">Montant (€) *</label><input id="amount" type="number" min="0" step=".01" required placeholder="850"></div><div><label class="field" for="sent">Envoyé le *</label><input id="sent" type="date" required></div></div>
+<label class="field" for="due">Prochaine relance *</label><input id="due" type="date" required>
+<label class="field" for="email">E-mail du client (facultatif)</label><input id="email" type="email" placeholder="client@exemple.fr">
+<label class="field" for="status">Statut</label><select id="status"><option>À relancer</option><option>En attente</option><option>Accepté</option><option>Refusé</option></select>
+<button class="primary full" id="saveBtn" type="submit">Enregistrer le devis</button>
+<button class="neutral full" id="cancelEdit" type="button" style="display:none">Annuler la modification</button>
+</form>
+<div class="hint">🔐 Version gratuite locale : vos données restent dans ce navigateur. Aucun compte ni serveur requis. Exportez régulièrement une sauvegarde.</div>
+</section>
+<section class="panel">
+<h2>Vos devis</h2>
+<div class="tabs" id="tabs">
+<button class="tab active" data-tab="Tous">Tous</button><button class="tab" data-tab="À relancer">À relancer</button><button class="tab" data-tab="En attente">En attente</button><button class="tab" data-tab="Accepté">Acceptés</button><button class="tab" data-tab="Refusé">Refusés</button>
+</div>
+<div class="tools"><input id="search" placeholder="Rechercher un client ou un devis…"><select id="sort"><option value="due">Trier : prochaine relance</option><option value="amount">Trier : montant décroissant</option><option value="new">Trier : plus récent</option></select></div>
+<div id="quotes"></div>
+</section>
+</div>
+</main>
+<footer>RelancePro V2 — prototype de validation. Les messages sont préparés pour être copiés ou envoyés par votre messagerie ; aucune relance automatique n'est envoyée.</footer>
+<dialog id="dlg"><h2>Préparer une relance</h2><div class="qsub">Relisez et personnalisez le message avant de l'envoyer.</div><textarea id="msg"></textarea><div class="dlgactions"><button class="neutral" id="close">Fermer</button><button class="soft" id="copy">Copier le texte</button><button class="primary" id="emailBtn">Ouvrir mon e-mail</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),KEY='relancepro_v2_data';
+let data=[];try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+let tab='Tous',currentMessage=null;
+const isoToday=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const datefmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('fr-FR'):'—';
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));draw()}
+function open(q){return !['Accepté','Refusé'].includes(q.status)}
+function late(q){return open(q)&&q.due<isoToday()}
+function dueToday(q){return open(q)&&q.due===isoToday()}
+function resetForm(){ $('form').reset();$('editId').value='';$('sent').value=isoToday();$('due').value=new Date(Date.now()+7*86400000).toISOString().slice(0,10);$('formTitle').textContent='＋ Ajouter un devis';$('saveBtn').textContent='Enregistrer le devis';$('cancelEdit').style.display='none'}
+function draw(){
+ const active=data.filter(open),today=active.filter(dueToday),over=active.filter(late);
+ $('sOpen').textContent=active.length;$('sToday').textContent=today.length;$('sLate').textContent=over.length;$('sAmount').textContent=fmt(active.reduce((s,q)=>s+Number(q.amount),0));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ let list=data.filter(q=>(tab==='Tous'||q.status===tab)&&[q.client,q.subject].join(' ').toLowerCase().includes($('search').value.toLowerCase()));
+ const sort=$('sort').value;
+ list.sort((a,b)=>sort==='amount'?Number(b.amount)-Number(a.amount):sort==='new'?b.created-a.created:a.due.localeCompare(b.due));
+ if(!list.length){$('quotes').innerHTML='<div class="empty"><b>Aucun devis ici pour le moment</b>Ajoutez un devis avec le formulaire pour commencer.</div>';return}
+ $('quotes').innerHTML=list.map(q=>{
+ let state=late(q)?'En retard':dueToday(q)?'À relancer aujourd’hui':q.status;
+ let cls=late(q)?'late':dueToday(q)?'today':q.status==='Accepté'?'ok':'';
+ return `<article class="quote"><div class="qtop"><div><div class="qname">${safe(q.client)}</div><div class="qsub">${safe(q.subject)} · Relance : ${datefmt(q.due)}</div></div><div class="qamount">${fmt(q.amount)}</div></div><div class="qbottom"><span class="pill ${cls}">${safe(state)}</span><div class="actions"><button class="soft" data-act="relance" data-id="${q.id}">Relancer</button><button class="neutral" data-act="edit" data-id="${q.id}">Modifier</button>${open(q)?`<button class="neutral" data-act="accept" data-id="${q.id}">Accepté</button><button class="neutral" data-act="refuse" data-id="${q.id}">Refusé</button>`:''}<button class="danger" data-act="delete" data-id="${q.id}">Supprimer</button></div></div></article>`;
+ }).join('');
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value;let q={id:id||crypto.randomUUID(),client:$('client').value.trim(),subject:$('subject').value.trim(),amount:Number($('amount').value),sent:$('sent').value,due:$('due').value,email:$('email').value.trim(),status:$('status').value,created:id?(data.find(x=>x.id===id)?.created||Date.now()):Date.now()};if(id)data=data.map(x=>x.id===id?q:x);else data.push(q);persist();resetForm()});
+$('cancelEdit').onclick=resetForm;
+$('tabs').onclick=e=>{let b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;draw()}};
+$('search').oninput=draw;$('sort').onchange=draw;
+$('quotes').onclick=e=>{let b=e.target.closest('[data-act]');if(!b)return;let q=data.find(x=>x.id===b.dataset.id);if(!q)return;
+ if(b.dataset.act==='delete'){if(confirm('Supprimer ce devis ?')){data=data.filter(x=>x.id!==q.id);persist()}}
+ if(b.dataset.act==='accept'||b.dataset.act==='refuse'){q.status=b.dataset.act==='accept'?'Accepté':'Refusé';persist()}
+ if(b.dataset.act==='edit'){$('editId').value=q.id;$('client').value=q.client;$('subject').value=q.subject;$('amount').value=q.amount;$('sent').value=q.sent;$('due').value=q.due;$('email').value=q.email||'';$('status').value=q.status;$('formTitle').textContent='Modifier le devis';$('saveBtn').textContent='Enregistrer les modifications';$('cancelEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+ if(b.dataset.act==='relance'){currentMessage=q;$('msg').value=`Bonjour ${q.client},\n\nJe me permets de revenir vers vous concernant le devis « ${q.subject} » de ${fmt(q.amount)}, envoyé le ${datefmt(q.sent)}.\n\nAvez-vous eu l'occasion d'en prendre connaissance ? Je reste à votre disposition si vous avez des questions ou souhaitez échanger à ce sujet.\n\nBien cordialement,`;$('dlg').showModal()}
+};
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copy').textContent='Copié !';setTimeout(()=>$('copy').textContent='Copier le texte',1300)}catch(e){$('msg').select();document.execCommand('copy')}};
+$('emailBtn').onclick=()=>{if(!currentMessage?.email){alert("Ajoutez l'adresse e-mail du client en modifiant son devis.");return}let q=currentMessage;location.href='mailto:'+encodeURIComponent(q.email)+'?subject='+encodeURIComponent('Suivi de votre devis — '+q.subject)+'&body='+encodeURIComponent($('msg').value)};
+$('export').onclick=()=>{let cols=['client','subject','amount','sent','due','email','status'];let csv=[cols.join(';'),...data.map(q=>cols.map(k=>'"'+String(q[k]??'').replace(/"/g,'""')+'"').join(';'))].join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='relancepro-sauvegarde.csv';a.click();URL.revokeObjectURL(a.href)};
+resetForm();draw();
+</script></body></html>
